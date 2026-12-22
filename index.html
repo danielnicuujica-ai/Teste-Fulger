@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste Fulger — Quiz-uri Interactive & Simulări Online</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #dbe3f0;
+    --accent: #1e3a8a;
+    --accent-2: #2563eb;
+    --soft: #eff6ff;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+  }
+  body.dark {
+    --bg: #0b1120;
+    --card: #111827;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #1f2937;
+    --accent: #3b82f6;
+    --accent-2: #60a5fa;
+    --soft: #172554;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --bad: #f87171;
+    --bad-bg: #450a0a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+    position: relative;
+    z-index: 1;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .badge-live {
+    background: var(--soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-theme {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .share-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .share-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .s-btn {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .s-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.25);
+    transition: transform 0.15s, border-color 0.15s;
+    cursor: pointer;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent-2); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .cat-ico { font-size: 28px; }
+  .cat-tag {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--soft);
+    color: var(--accent);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .quiz-box {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    max-width: 740px;
+    margin: 0 auto 24px;
+  }
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .timer {
+    background: var(--soft);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .timer.warn { background: var(--bad-bg); color: var(--bad); }
+  .prog {
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width 0.25s;
+  }
+  .q-text { font-size: 19px; font-weight: 700; margin: 0 0 16px; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent-2); }
+  .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .exp {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--soft);
+    font-size: 14px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .support-box {
+    margin-top: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+  }
+  details {
+    margin-top: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  summary { font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0.13;font-size:28px;user-select:none;">
+  <span style="position:absolute;top:12%;left:2.5%;transform:rotate(-14deg);">🚗</span>
+  <span style="position:absolute;top:27%;right:3%;transform:rotate(12deg);">🛡️</span>
+  <span style="position:absolute;top:46%;left:2%;transform:rotate(10deg);">🧠</span>
+  <span style="position:absolute;top:62%;right:3%;transform:rotate(-12deg);">🏆</span>
+  <span style="position:absolute;top:78%;left:3%;transform:rotate(-8deg);">🎬</span>
+  <span style="position:absolute;top:88%;right:4%;transform:rotate(15deg);">🍳</span>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="badge-live">⚡ Teste Fulger • 12 Categorii Interactive</div>
+    <button class="btn-theme" id="themeBtn" onclick="toggleTheme()">🌙 Mod Întunecat</button>
+  </div>
+
+  <!-- Hero Banner -->
+  <header style="margin-bottom:20px;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(30,58,138,0.55);border:1px solid var(--border);background:#1e3a8a;">
+    <img src="banner-teste.jpg" alt="Teste Fulger — Cât de bine te descurci?" style="display:block;width:100%;height:auto;">
+  </header>
+
+  <!-- Share Bar -->
+  <div class="share-bar">
+    <span style="font-size:13px;font-weight:700;">⚡ Provoacă-ți prietenii:</span>
+    <div class="share-btns">
+      <a class="s-btn" id="waShare" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="s-btn" id="fbShare" target="_blank" rel="noopener">Facebook</a>
+      <a class="s-btn" id="emShare" target="_blank" rel="noopener">E-mail</a>
+      <button class="s-btn" onclick="copyPageLink()">🔗 Copiază link</button>
+    </div>
+  </div>
+
+  <!-- Zona Joc -->
+  <div class="quiz-box" id="quizBox">
+    <div class="q-head">
+      <div>
+        <strong id="qCatTitle">Categorie</strong> • <span id="qCounter">1 / 10</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="timer" id="timerBadge" style="display:none;">⏱️ 30:00</span>
+        <button class="s-btn" onclick="closeQuiz()">✕ Înapoi</button>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+    <div id="qStage">
+      <p class="q-text" id="qText"></p>
+      <div class="opts" id="optsBox"></div>
+      <div class="exp" id="expBox"></div>
+      <div style="margin-top:16px;text-align:right;">
+        <button class="btn-primary" id="nextBtn" style="display:none;" onclick="nextQuestion()">Următoarea întrebare →</button>
+      </div>
+    </div>
+    <div id="resStage" style="display:none;text-align:center;">
+      <h2 id="resTitle" style="margin:0 0 8px;">Rezultat</h2>
+      <p id="resScore" style="font-size:20px;font-weight:800;color:var(--accent);margin:0 0 10px;"></p>
+      <p id="resMsg" style="color:var(--muted);margin:0 0 18px;"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="restartCat()">🔄 Joacă din nou</button>
+        <a class="s-btn" id="waResultBtn" target="_blank" rel="noopener">📲 Provoacă pe WhatsApp</a>
+        <button class="s-btn" onclick="copyResult()">📋 Copiază scorul</button>
+        <button class="s-btn" onclick="closeQuiz()">🏠 Toate categoriile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid 12 Categorii (4x3) -->
+  <div class="grid" id="catGrid"></div>
+
+  <!-- Sustinere PayPal -->
+  <div class="support-box">
+    <h3 style="margin:0 0 8px;font-size:18px;">Îți plac testele și simulările noastre?</h3>
+    <p style="margin:0 0 16px;font-size:14px;color:var(--muted);">Toate quiz-urile sunt gratuite, fără cont și fără reclame agresive. Dacă vrei să ne susții munca, ne poți trimite o cafea prin PayPal.</p>
+    <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=Danielnicuujica@gmail.com&item_name=Sustinere+Teste+Fulger&amount=3.00&currency_code=EUR" target="_blank" rel="noopener" class="btn-primary">☕ Susține Teste Fulger cu 3 EUR (PayPal)</a>
+  </div>
+
+  <details>
+    <summary>ℹ️ Despre Teste Fulger</summary>
+    <p style="margin:8px 0 0;color:var(--muted);">Teste Fulger este o platformă educațională și interactivă în limba română, creată pentru verificare rapidă, antrenament pentru examenul auto (26 întrebări în 30 minute) și cultură generală pe mobil și desktop.</p>
+  </details>
+
+  <details>
+    <summary>🔒 Politica de confidențialitate & GDPR</summary>
+    <p style="margin:8px 0 0;color:var(--muted);">Nu colectăm nume, adrese de e-mail sau date personale. Recordurile, tema aleasă și istoricul întrebărilor rezolvate (sistemul anti-repetare) se salvează exclusiv local în memoria browserului tău (localStorage). Plățile voluntare sunt procesate securizat de PayPal.</p>
+  </details>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id: "rutier", name: "Codul Rutier (26 întrebări)", ico: "🚗", tag: "Mod Oficial • 30 min", desc: "Simulare examen sală: 26 întrebări, 30 de minute, minim 22 corecte pentru ADMIS.", count: 26, timed: true },
+  { id: "tepe", name: "Detectiv Anti-Țepe", ico: "🛡️", tag: "Siguranță Online", desc: "Recunoști SMS-urile false cu colete, mesajele de la bănci și link-urile capcană?", count: 10 },
+  { id: "romania", name: "România & Geografie", ico: "🇷🇴", tag: "Cultură & Locuri", desc: "Munți, râuri, orașe, cetăți și recorduri geografice din România.", count: 10 },
+  { id: "istorie", name: "Istoria Românilor", ico: "📜", tag: "Momente Cheie", desc: "Domnitori, uniri, bătălii și evenimente care au format România.", count: 10 },
+  { id: "casa", name: "Casa & Grădina", ico: "🌿", tag: "Gospodărie", desc: "Sfaturi practice pentru plante, sol, curte și întreținerea locuinței.", count: 10 },
+  { id: "auto", name: "Auto & Mecanică", ico: "🔧", tag: "Întreținere Auto", desc: "Martori de bord, anvelope, baterie și verificări esențiale la mașină.", count: 10 },
+  { id: "sanatate", name: "Sănătate & Nutriție", ico: "🍎", tag: "Stil de Viață", desc: "Adevăr sau mit despre vitamine, hidratare, somn și alimentație.", count: 10 },
+  { id: "cultura", name: "Cultură Generală", ico: "🌍", tag: "Știință & Lume", desc: "Întrebări variate din știință, invenții, literatură și geografie mondială.", count: 10 },
+  { id: "sport", name: "Sport & Recorduri", ico: "🏆", tag: "Campioni", desc: "Mari sportivi români, fotbal, gimnastică, tenis și performanțe olimpice.", count: 10 },
+  { id: "filme", name: "Filme, Muzică & Vedete", ico: "🎬", tag: "Divertisment", desc: "Filme românești celebre, hituri clasice, actori și cultură pop.", count: 10 },
+  { id: "bucatarie", name: "Bucătărie & Rețete", ico: "🍳", tag: "Tradiții Culinare", desc: "Ingrediente, secrete din bucătărie și preparate tradiționale.", count: 10 },
+  { id: "logica", name: "Logică & Calcule (Infinit)", ico: "🧠", tag: "Generator Infinit", desc: "Secvențe logice, capcane de atenție și provocări matematice unice la fiecare joc.", count: 10, infinite: true }
+];
+
+const QUESTIONS = {
+  rutier: [
+{q:"Ce obligație ai la întâlnirea indicatorului «Oprire»?",o:["Oprești obligatoriu în locul cu vizibilitate maximă, fără a depăși colțul intersecției, și acorzi prioritate","Reduci viteza și treci dacă nu vezi mașini","Oprești doar dacă vin vehicule din dreapta"],c:0,e:"Indicatorul Oprire impune oprirea totală a roților și acordarea priorității tuturor vehiculelor."},
+{q:"Care este viteza maximă admisă în localități pentru autoturisme, dacă nu există alte restricții?",o:["50 km/h","60 km/h","70 km/h"],c:0,e:"În localități limita generală de viteză este de 50 km/h."},
+{q:"Pe autostradă, care este viteza maximă legală pentru un autoturism?",o:["130 km/h","120 km/h","110 km/h"],c:0,e:"Pe autostrăzi limita maximă pentru categoria B este 130 km/h."},
+{q:"Când este obligatorie folosirea luminilor de întâlnire (faza scurtă)?",o:["Permanent, pe toate categoriile de drumuri, atât ziua cât și noaptea","Doar în afara localităților","Doar pe timp de noapte sau ploaie"],c:0,e:"Codul Rutier obligă folosirea luminilor de întâlnire sau a luminilor de zi permanent, pe orice drum."},
+{q:"Ce semnifică semnalul galben intermitent al semaforului?",o:["Permite trecerea, cu obligația de a circula cu atenție și de a respecta indicatoarele sau prioritatea de dreapta","Interzice trecerea","Obligă oprirea înaintea trecerii de pietoni"],c:0,e:"Galbenul intermitent avertizează asupra unui pericol; se aplică semnele de circulație sau regula priorității de dreapta."},
+{q:"La o intersecție nedirijată, cui acorzi prioritate?",o:["Vehiculelor care vin din partea dreaptă","Vehiculelor care vin din stânga","Vehiculelor care circulă pe drumul mai lat"],c:0,e:"În intersecțiile fără indicatoare sau semafoare se aplică regula priorității de dreapta."},
+{q:"Ce trebuie să faci când un polițist rutier are brațul ridicat vertical?",o:["Oprești obligatoriu, indiferent din ce direcție vii","Reduci viteza și continui deplasarea","Acorzi prioritate doar pietonilor"],c:0,e:"Brațul ridicat vertical al polițistului înseamnă oprire pentru toți participanții la trafic care se apropie."},
+{q:"În ce situație este interzisă depășirea?",o:["Pe trecerile pentru pietoni semnalizate prin indicator sau marcaj","Pe drumurile cu o singură bandă pe sens","Când vehiculul din față circulă cu sub 40 km/h"],c:0,e:"Depășirea pe trecerile de pietoni este strict interzisă și se sancționează cu suspendarea permisului."},
+{q:"Ce distanță minimă trebuie păstrată față de o trecere pentru pietoni la oprire sau staționare?",o:["25 de metri înainte și după trecere","10 metri înainte de trecere","50 de metri înainte și după trecere"],c:0,e:"Oprirea și staționarea sunt interzise la mai puțin de 25 m înainte și după trecerea pentru pietoni."},
+{q:"Când ai obligația să montezi triunghiurile reflectorizante?",o:["Când vehiculul rămâne în pană pe partea carosabilă","Ori de câte ori parchezi pe trotuar","Doar pe timp de noapte în oraș"],c:0,e:"Triunghiurile se așază în fața și în spatele vehiculului imobilizat pe carosabil, la cel puțin 30 m."},
+{q:"Ce semnifică linia continuă simplă care separă sensurile de circulație?",o:["Interzice încălcarea sau trecerea peste ea","Permite depășirea dacă ai vizibilitate","Se poate trece peste ea doar la viraj la stânga"],c:0,e:"Marcajul longitudinal continuu nu poate fi încălcat în nicio situație normală de mers."},
+{q:"Cum procedezi într-un sens giratoriu?",o:["Acorzi prioritate vehiculelor care circulă deja în interiorul sensului giratoriu","Ai prioritate față de cei din sens pentru că vii din dreapta lor","Semnalizezi stânga la ieșirea din sens"],c:0,e:"Vehiculele aflate în sensul giratoriu au prioritate față de cele care urmează să intre."},
+{q:"Ce sancțiune se aplică pentru conducerea sub influența alcoolului (sub limita penală de 0,80 g/l în sânge)?",o:["Amendă contravențională și suspendarea dreptului de a conduce","Doar avertisment scris","Anularea imediată a permisului fără judecată"],c:0,e:"Orice alcoolemie peste 0,00 mg/l atrage suspendarea permisului; peste 0,80 g/l în sânge devine infracțiune."},
+{q:"Când este interzisă întoarcerea vehiculului?",o:["Pe poduri, sub poduri, în tuneluri și pe viaducte","Pe străzile cu sens dublu","În afara localităților"],c:0,e:"Întoarcerea este interzisă pe poduri, sub poduri, în tuneluri, pe treceri la nivel cu calea ferată și în curbe fără vizibilitate."},
+{q:"Ce obligație ai la apropierea de o trecere la nivel cu calea ferată fără bariere?",o:["Oprești obligatoriu în locul cu vizibilitate maximă, fără a depăși indicatorul în cruce","Treci cu viteză redusă dacă nu auzi trenul","Oprești doar dacă semnalele luminoase sunt roșii"],c:0,e:"La trecerea fără bariere cu indicator «Crucița Sfântului Andrei» oprirea pentru asigurare este obligatorie."},
+{q:"Ce indică aprinderea martorului roșu cu simbolul bateriei în bord?",o:["Sistemul de încărcare (alternatorul) nu mai încarcă bateria","S-a terminat lichidul de parbriz","Ușa portbagajului este deschisă"],c:0,e:"Martorul roșu de baterie arată o defecțiune la alternator sau cureaua de accesorii."},
+{q:"Cum trebuie așezată o victimă conștientă care are dificultăți de respirație?",o:["În poziție șezândă sau semișezândă","Întinsă complet pe spate cu picioarele ridicate","Pe burtă cu capul într-o parte"],c:0,e:"Poziția semișezândă ușurează respirația în cazul traumatismelor toracice sau dificultăților respiratorii."},
+{q:"Ce viteză maximă are voie să folosească un șofer începător (cu mai puțin de 1 an vechime) în afara localităților?",o:["Cu 20 km/h mai puțin decât limita maximă admisă pentru categoria respectivă","Exact aceeași viteză ca ceilalți șoferi","Maxim 70 km/h pe orice drum"],c:0,e:"Conducătorii cu vechime sub 1 an circulă cu 20 km/h sub limita legală în afara localităților."},
+{q:"Când se folosesc luminile de ceață din spate?",o:["Numai pe timp de ceață densă, ninsoare abundentă sau ploaie torențială","Ori de câte ori plouă ușor","Permanent pe autostradă noaptea"],c:0,e:"Folosirea luminilor de ceață spate pe timp senin orbește șoferii din spate și se sancționează."},
+{q:"Care este ordinea corectă de acordare a primului ajutor la un accident rutier?",o:["Asigurarea locului accidentului, evaluarea victimelor, apelarea 112 și acordarea primului ajutor","Transportarea imediată a răniților cu propria mașină","Scoaterea imediată a tuturor victimelor din mașină înainte de orice"],c:0,e:"Primul pas este întotdeauna siguranța salvatorului și semnalizarea zonei accidentului."},
+
+    { q: "Ce obligație are conducătorul auto la întâlnirea indicatorului «Oprire»?", o: ["Să oprească în locul cu vizibilitate maximă, fără a depăși colțul intersecției, și să acorde prioritate", "Să reducă viteza și să treacă dacă nu vede mașini", "Să oprească doar dacă circulă pietoni"], a: 0, e: "Indicatorul «Oprire» impune oprirea completă a roților și acordarea priorității tuturor vehiculelor." },
+    { q: "Care este limita maximă de viteză în localități pentru autoturisme, dacă nu există alte indicatoare?", o: ["50 km/h", "60 km/h", "70 km/h"], a: 0, e: "În localități, limita generală de viteză este de 50 km/h." },
+    { q: "Ce semnifică semnalul galben intermitent al semaforului?", o: ["Permite trecerea, cu respectarea regulilor de circulație și a indicatoarelor din intersecție", "Interzice categoric trecerea", "Obligă oprirea timp de 3 secunde"], a: 0, e: "Galbenul intermitent atenționează asupra unui pericol și impune respectarea indicatoarelor sau a priorității de dreapta." },
+    { q: "În ce situație este interzisă depășirea?", o: ["Pe trecerile pentru pietoni semnalizate prin indicatoare sau marcaje", "Pe drumurile cu o singură bandă pe sens", "Noaptea, în afara localităților"], a: 0, e: "Depășirea pe trecerile de pietoni este strict interzisă și sancționată cu suspendarea permisului." },
+    { q: "Ce trebuie să facă șoferul când un polițist rutier are brațul stâng întins orizontal?", o: ["Să oprească, dacă circulă din direcția din față a polițistului", "Să mărească viteza", "Să vireze obligatoriu la dreapta"], a: 0, e: "Brațul stâng întins orizontal semnifică «Oprire» pentru vehiculele care vin din față." },
+    { q: "Care este valabilitatea maximă a rovinietei pentru autoturisme în România?", o: ["12 luni", "24 luni", "6 luni"], a: 0, e: "Rovinieta poate fi achiziționată pentru 1 zi, 10 zile, 30 zile, 60 zile sau 12 luni." },
+    { q: "Ce distanță minimă trebuie păstrată la oprire față de o trecere pentru pietoni?", o: ["Cel puțin 25 de metri înainte și după trecere", "Cel puțin 5 metri", "Cel puțin 10 metri"], a: 0, e: "Oprirea voluntară este interzisă la mai puțin de 25 m înainte și după trecerile de pietoni." },
+    { q: "Cum se acordă prioritatea într-o intersecție nedirijată (fără indicatoare și semafoare)?", o: ["Se aplică regula priorității de dreapta", "Are prioritate drumul mai lat", "Are prioritate vehiculul care circulă mai repede"], a: 0, e: "În intersecțiile nedirijate se aplică prioritatea de dreapta." },
+    { q: "Ce indică aprinderea martorului roșu în formă de bidon de ulei pe bord?", o: ["Presiune scăzută a uleiului de motor — opriți imediat motorul", "Nivel scăzut de lichid de parbriz", "Necesitatea schimbării filtrului de aer"], a: 0, e: "Martorul roșu de ulei indică lipsa presiunii de ungere; continuarea drumului poate distruge motorul." },
+    { q: "Care este limita de viteză pe autostrăzi în România pentru autoturisme?", o: ["130 km/h", "120 km/h", "140 km/h"], a: 0, e: "Pe autostrăzi, limita maximă legală este 130 km/h (110 km/h pentru șoferii începători)." }
+  ],
+  tepe: [
+    { q: "Primești un SMS: «Coletul tău este blocat la vamă, plătește 9,50 lei pe acest link». Ce faci?", o: ["Ștergi mesajul fără să dai click — este o tentativă clasică de phishing", "Introduci datele cardului ca să primești coletul", "Răspunzi cu CNP-ul pentru verificare"], a: 0, e: "Firmele de curierat nu cer niciodată datele cardului prin SMS-uri cu link-uri dubioase." },
+    { q: "Un cumpărător de pe un site de anunțuri îți trimite un link să «încasezi banii pe card». E sigur?", o: ["Nu, este țeapă — pentru a primi bani dai doar IBAN-ul, niciodată datele cardului", "Da, dacă are poză de profil", "Da, dacă suma e mică"], a: 0, e: "Niciodată nu se introduc numărul cardului și codul CVV pentru a încasa bani." },
+    { q: "Ce verifici prima dată la un e-mail care pare trimis de banca ta?", o: ["Adresa exactă a expeditorului (domeniul de după @)", "Culoarea siglei din mesaj", "Ora la care a fost trimis"], a: 0, e: "Fraudatorii folosesc domenii false care imită numele băncii." },
+    { q: "Ce este autentificarea în doi pași (2FA)?", o: ["O măsură de securitate suplimentară (cod SMS sau aplicație) pe lângă parolă", "Faptul că ai două conturi de e-mail", "O parolă scrisă de două ori"], a: 0, e: "2FA blochează accesul chiar dacă cineva îți află parola." },
+    { q: "Te sună cineva pretinzând că este de la poliție/bancă și îți cere să muți banii într-un «cont sigur». Cum procedezi?", o: ["Închizi apelul imediat și suni tu la numărul oficial de pe spatele cardului", "Urmezi instrucțiunile la telefon", "Îi dictezi codul primit prin SMS"], a: 0, e: "Băncile și poliția nu cer niciodată transferul banilor prin telefon." }
+  ],
+  romania: [
+    { q: "Care este cel mai înalt vârf muntos din România?", o: ["Vârful Moldoveanu (2.544 m)", "Vârful Negoiu (2.535 m)", "Vârful Omu (2.505 m)"], a: 0, e: "Vârful Moldoveanu din Munții Făgăraș are 2.544 metri." },
+    { q: "Care este cel mai lung râu care curge exclusiv pe teritoriul României?", o: ["Mureșul", "Oltul", "Siretul"], a: 0, e: "Mureșul are peste 760 km pe teritoriul României, fiind cel mai lung râu intern." },
+    { q: "În ce județ se află Cazanele Dunării?", o: ["Mehedinți", "Caraș-Severin", "Tulcea"], a: 0, e: "Cazanele Dunării se află în Defileul Dunării, în județul Mehedinți." },
+    { q: "Care este singurul lac vulcanic din România?", o: ["Lacul Sfânta Ana", "Lacul Roșu", "Lacul Bâlea"], a: 0, e: "Lacul Sfânta Ana (jud. Harghita) este singurul lac vulcanic din țară." },
+    { q: "Ce oraș din România este supranumit «Orașul de pe Bega»?", o: ["Timișoara", "Arad", "Oradea"], a: 0, e: "Timișoara este traversată de canalul Bega." }
+  ],
+  istorie: [
+    { q: "În ce an a avut loc Marea Unire de la Alba Iulia?", o: ["1918", "1859", "1877"], a: 0, e: "La 1 decembrie 1918 s-a realizat unirea Transilvaniei cu România." },
+    { q: "Cine a realizat Mica Unire a Principatelor Române în 1859?", o: ["Alexandru Ioan Cuza", "Mihai Viteazul", "Carol I"], a: 0, e: "Alexandru Ioan Cuza a fost ales domnitor atât în Moldova, cât și în Țara Românească." },
+    { q: "În ce an și-a cucerit România Independența de Stat?", o: ["1877", "1848", "1916"], a: 0, e: "Independența a fost proclamată în mai 1877 și cucerită în Războiul de Independență." },
+    { q: "Ce domnitor a construit Mănăstirea Voroneț?", o: ["Ștefan cel Mare", "Mircea cel Bătrân", "Vlad Țepeș"], a: 0, e: "Mănăstirea Voroneț a fost ctitorită de Ștefan cel Mare în anul 1488." },
+    { q: "Cine a fost primul rege al României?", o: ["Carol I", "Ferdinand I", "Mihai I"], a: 0, e: "Carol I a devenit domnitor în 1866 și primul rege al României în 1881." }
+  ],
+  casa: [
+    { q: "Când este cel mai bine să uzi plantele din grădină vara?", o: ["Dimineața devreme sau seara după apus", "La prânz, când e soarele puternic", "Oricând, nu contează ora"], a: 0, e: "Udarea la prânz duce la evaporare rapidă și poate arde frunzele." },
+    { q: "Ce ajută cel mai eficient la prevenirea mucegaiului în locuință?", o: ["Aerisirea zilnică scurtă și menținerea umidității sub 60%", "Ținerea geamurilor închise tot timpul iernii", "Uscarea rufelor în camere neaerisite"], a: 0, e: "Schimbul rapid de aer și controlul umidității previn condensul." },
+    { q: "Ce rol are mulcirea solului în grădină?", o: ["Păstrează umiditatea și împiedică creșterea buruienilor", "Răcește excesiv rădăcinile vara", "Înlocuiește complet udarea"], a: 0, e: "Stratul de mulci (paie, scoarță, iarbă uscată) protejează solul de secetă." },
+    { q: "Cu ce poți curăța natural depunerile de calcar de pe robinete?", o: ["Oțet alb sau acid citric (sare de lămâie)", "Ulei alimentar", "Apă rece"], a: 0, e: "Acizii slabi dizolvă rapid depunerile de calcar." },
+    { q: "Când se plantează de obicei usturoiul de toamnă?", o: ["În octombrie – noiembrie, înainte de îngheț", "În mijlocul verii", "În februarie, pe zăpadă"], a: 0, e: "Usturoiul de toamnă se plantează toamna pentru a prinde rădăcini înainte de iarnă." }
+  ],
+  auto: [
+    { q: "Ce indică martorul galben în formă de potcoavă cu semnul exclamării (TPMS)?", o: ["Presiune scăzută într-una dintre anvelope", "Ușa din spate este deschisă", "Plăcuțele de frână sunt noi"], a: 0, e: "Sistemul TPMS avertizează când presiunea în roți scade sub limita normală." },
+    { q: "La ce interval se recomandă verificarea presiunii în anvelope?", o: ["Cel puțin o dată pe lună și înainte de drumuri lungi", "O dată la 3 ani", "Doar când se schimbă uleiul"], a: 0, e: "Presiunea corectă reduce consumul de carburant și uzura neuniformă a anvelopelor." },
+    { q: "Ce semnifică martorul roșu în formă de baterie pe bord în timpul mersului?", o: ["Alternatorul nu mai încarcă bateria", "Bateria este 100% plină", "Farurile sunt aprinse"], a: 0, e: "Dacă alternatorul nu încarcă, mașina va consuma bateria până se oprește motorul." },
+    { q: "Care este adâncimea minimă legală a profilului anvelopelor de vară?", o: ["1,6 mm", "0,5 mm", "4,0 mm"], a: 0, e: "Limita legală minimă este 1,6 mm, însă pentru siguranță pe ploaie se recomandă peste 3 mm." },
+    { q: "Ce lichid trebuie verificat doar când motorul este rece?", o: ["Lichidul de răcire (antigelul) din vasul de expansiune", "Lichidul de parbriz", "Combustibilul"], a: 0, e: "Deschiderea vasului de expansiune la cald poate provoca arsuri grave din cauza presiunii." }
+  ],
+  sanatate: [
+    { q: "Ce vitamină produce organismul uman atunci când pielea este expusă la soare?", o: ["Vitamina D", "Vitamina C", "Vitamina B12"], a: 0, e: "Expunerea moderată la soare stimulează sinteza vitaminei D." },
+    { q: "Câte ore de somn pe noapte sunt recomandate în general unui adult?", o: ["7 – 9 ore", "3 – 4 ore", "12 – 14 ore"], a: 0, e: "Majoritatea adulților au nevoie de 7–9 ore de somn pentru refacere." },
+    { q: "Adevărat sau mit: «Trebuie să bei exact 2 litri de apă indiferent de greutate sau temperatură»?", o: ["Mit — necesarul variază în funcție de greutate, efort și alimentație", "Adevărat — exact 2 litri pentru toată lumea", "Mit — apa nu este necesară zilnic"], a: 0, e: "Hidratarea include și apa din alimente, ceaiuri sau supe și depinde de fiecare persoană." },
+    { q: "Care mineral este esențial pentru transportul oxigenului în sânge?", o: ["Fierul", "Calciul", "Sodiul"], a: 0, e: "Fierul intră în compoziția hemoglobinei care transportă oxigenul." },
+    { q: "Ce alimente sunt cele mai bogate surse naturale de fibre?", o: ["Legumele, fructele, leguminoasele și cerealele integrale", "Zahărul rafinat", "Uleiul de floarea-soarelui"], a: 0, e: "Fibrele susțin digestia și mențin senzația de sațietate." }
+  ],
+  cultura: [
+    { q: "Care este cea mai mare planetă din Sistemul Solar?", o: ["Jupiter", "Saturn", "Neptun"], a: 0, e: "Jupiter este cea mai masivă planetă din Sistemul Solar." },
+    { q: "Cine a pictat celebra operă «Mona Lisa»?", o: ["Leonardo da Vinci", "Michelangelo", "Pablo Picasso"], a: 0, e: "Mona Lisa a fost pictată de Leonardo da Vinci în secolul al XVI-lea." },
+    { q: "Care este cel mai lung fluviu din lume (alături de Amazon)?", o: ["Nilul", "Dunărea", "Volga"], a: 0, e: "Nilul (în Africa) măsoară aproximativ 6.650 km." },
+    { q: "Ce gaz este cel mai abundent în atmosfera Pământului?", o: ["Azotul (aprox. 78%)", "Oxigenul (aprox. 21%)", "Dioxidul de carbon"], a: 0, e: "Atmosfera Terrei este formată în proporție de ~78% din azot." },
+    { q: "Pe ce continent se află Deșertul Sahara?", o: ["Africa", "Asia", "Australia"], a: 0, e: "Sahara este cel mai mare deșert cald din lume, situat în nordul Africii." }
+  ],
+  sport: [
+    { q: "Ce gimnastă româncă a obținut primul 10 curat din istoria Jocurilor Olimpice (1976)?", o: ["Nadia Comăneci", "Simona Amânar", "Cătălina Ponor"], a: 0, e: "Nadia Comăneci a scris istorie la Montreal în 1976 la vârsta de 14 ani." },
+    { q: "În ce an a câștigat Steaua București Cupa Campionilor Europeni?", o: ["1986", "1989", "1994"], a: 0, e: "Steaua București a câștigat trofeul la Sevilla pe 7 mai 1986." },
+    { q: "Câte turnee de Grand Slam la simplu a câștigat Simona Halep?", o: ["2 (Roland Garros 2018 și Wimbledon 2019)", "1", "4"], a: 0, e: "Simona Halep a câștigat Roland Garros în 2018 și Wimbledon în 2019." },
+    { q: "Câți jucători are o echipă de fotbal pe teren la începutul meciului?", o: ["11 jucători", "9 jucători", "12 jucători"], a: 0, e: "Fiecare echipă începe meciul cu 11 jucători (10 de câmp și 1 portar)." },
+    { q: "Ce sport a adus României cele mai multe medalii olimpice de-a lungul timpului?", o: ["Gimnastica", "Înotul", "Scrimă"], a: 0, e: "Gimnastica este disciplina cu cele mai multe medalii olimpice pentru România." }
+  ],
+  filme: [
+    { q: "Cine a regizat celebrul film românesc «Filantropica» (2002)?", o: ["Nae Caranfil", "Sergiu Nicolaescu", "Cristian Mungiu"], a: 0, e: "«Filantropica» este o comedie neagră regizată de Nae Caranfil." },
+    { q: "Ce film românesc a câștigat trofeul Palme d'Or la Cannes în 2007?", o: ["4 luni, 3 săptămâni și 2 zile", "Moartea domnului Lăzărescu", "Moromeții"], a: 0, e: "Filmul regizat de Cristian Mungiu a câștigat Palme d'Or în 2007." },
+    { q: "Cine a interpretat personajul Ilie Moromete în filmul «Moromeții» (1987)?", o: ["Victor Rebengiuc", "Amza Pellea", "Gheorghe Dinică"], a: 0, e: "Victor Rebengiuc a realizat unul dintre cele mai apreciate roluri din cinemaul românesc." },
+    { q: "Ce actor român a jucat rolul lui «Nea Mărin»?", o: ["Amza Pellea", "Dem Rădulescu", "Toma Caragiu"], a: 0, e: "Amza Pellea a creat celebrul personaj oltean Nea Mărin." },
+    { q: "Ce trupă românească a lansat celebra piesă «Andrii Popa»?", o: ["Phoenix", "Holograf", "Iris"], a: 0, e: "«Andrii Popa» este una dintre cele mai cunoscute piese ale trupei Phoenix." }
+  ],
+  bucatarie: [
+    { q: "Care este ingredientul principal din care se prepară mămăliga tradițională?", o: ["Mălaiul (făină de porumb)", "Făina albă de grâu", "Grișul"], a: 0, e: "Mămăliga se prepară din mălai fiert în apă cu sare." },
+    { q: "Ce plantă aromatică dă gustul specific borșului și ciorbelor românești?", o: ["Leușteanul", "Busuiocul", "Rozmarinul"], a: 0, e: "Leușteanul proaspăt este nelipsit din ciorbele tradiționale." },
+    { q: "Ce se adaugă în aluatul de cozonac pentru ca acesta să crească pufos?", o: ["Drojdie", "Praf de copt", "Bicarbonat cu oțet"], a: 0, e: "Cozonacul tradițional este un aluat dospit cu drojdie." },
+    { q: "Din ce legumă se prepară zacusca clasică alături de ardei copți și ceapă?", o: ["Vinete coapte", "Cartofi fierți", "Varză albă"], a: 0, e: "Zacusca tradițională are la bază vinete coapte și ardei kapia copți." },
+    { q: "Ce temperatură a apei este ideală pentru a dizolva drojdia proaspătă?", o: ["Călduță (aprox. 35–38°C)", "Clocotită (100°C)", "Foarte rece din frigider"], a: 0, e: "Apa fierbinte distruge drojdia, iar cea rece o activează foarte greu." }
+  ],
+  logica: [
+    { q: "Un melc urcă pe un perete de 10 metri: ziua urcă 3 m, noaptea alunecă 2 m. În câte zile ajunge sus?", o: ["8 zile", "10 zile", "9 zile"], a: 0, e: "După 7 zile ajunge la 7 metri, iar în a 8-a zi urcă 3 m și atinge vârful de 10 m!" },
+    { q: "Dacă depășești persoana de pe locul 2 într-o cursă, pe ce loc ajungi?", o: ["Pe locul 2", "Pe locul 1", "Pe locul 3"], a: 0, e: "Iei locul celui pe care tocmai l-ai depășit, adică locul 2." },
+    { q: "Ce este mai greu: un kilogram de plumb sau un kilogram de pene?", o: ["Au aceeași greutate (1 kg)", "Kilogramul de plumb", "Kilogramul de pene"], a: 0, e: "Ambele cântăresc exact un kilogram!" }
+  ]
+};
+
+let currentCat = null;
+let activeList = [];
+let idx = 0;
+let score = 0;
+let timerInt = null;
+let timeLeft = 1800;
+
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("tf_theme", isDark ? "dark" : "light");
+  document.getElementById("themeBtn").textContent = isDark ? "☀️ Mod Luminos" : "🌙 Mod Întunecat";
+}
+if (localStorage.getItem("tf_theme") === "dark") toggleTheme();
+
+function setupShare() {
+  const url = encodeURIComponent(window.location.href);
+  const txt = encodeURIComponent("⚡ Teste Fulger — Cât de bine te descurci? Încearcă simularea Codul Rutier (26 întrebări) și celelalte 11 categorii!");
+  document.getElementById("waShare").href = "https://api.whatsapp.com/send?text=" + txt + "%20" + url;
+  document.getElementById("fbShare").href = "https://www.facebook.com/sharer/sharer.php?u=" + url;
+  document.getElementById("emShare").href = "mailto:?subject=Teste%20Fulger&body=" + txt + "%20" + url;
+}
+setupShare();
+
+function copyPageLink() {
+  navigator.clipboard.writeText(window.location.href);
+  alert("Link-ul paginii a fost copiat! Îl poți lipi pe Facebook sau WhatsApp.");
+}
+
+function genMathQuestion() {
+  const type = Math.floor(Math.random() * 3);
+  if (type === 0) {
+    const start = Math.floor(Math.random() * 15) + 2;
+    const step = Math.floor(Math.random() * 6) + 3;
+    const seq = [start, start + step, start + step * 2, start + step * 3];
+    const ans = start + step * 4;
+    return { q: `Ce număr urmează în șirul: ${seq.join(", ")}, ...?`, o: [String(ans), String(ans + step), String(ans - 2)], a: 0, e: `Fiecare număr crește cu +${step}.` };
+  } else if (type === 1) {
+    const p = [10, 20, 25, 50][Math.floor(Math.random() * 4)];
+    const base = (Math.floor(Math.random() * 8) + 2) * 20;
+    const ans = (base * p) / 100;
+    return { q: `Cât reprezintă ${p}% din ${base}?`, o: [String(ans), String(ans + 10), String(Math.max(1, ans - 5))], a: 0, e: `${p}% din ${base} = (${base} × ${p}) / 100 = ${ans}.` };
+  } else {
+    const a = Math.floor(Math.random() * 12) + 6;
+    const b = Math.floor(Math.random() * 9) + 4;
+    const c = Math.floor(Math.random() * 15) + 5;
+    const ans = a * b - c;
+    return { q: `Calculează rapid: ${a} × ${b} − ${c} = ?`, o: [String(ans), String(ans + 6), String(ans - 4)], a: 0, e: `${a} × ${b} = ${a * b}, iar ${a * b} − ${c} = ${ans}.` };
+  }
+}
+
+function renderGrid() {
+  const grid = document.getElementById("catGrid");
+  const records = JSON.parse(localStorage.getItem("tf_records") || "{}");
+  grid.innerHTML = CATEGORIES.map(c => {
+    const rec = records[c.id] !== undefined ? `Record: ${records[c.id]}/${c.count}` : "Neînceput";
+    return `<div class="card" onclick="startCat('${c.id}')">
+      <div>
+        <div class="card-top"><span class="cat-ico">${c.ico}</span><span class="cat-tag">${c.tag}</span></div>
+        <h3>${c.name}</h3>
+        <p>${c.desc}</p>
+      </div>
+      <div class="card-foot"><span>▶ Începe testul</span><span style="color:var(--muted);font-weight:600;">${rec}</span></div>
+    </div>`;
+  }).join("");
+}
+renderGrid();
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startCat(id) {
+  currentCat = CATEGORIES.find(c => c.id === id);
+  let pool = (QUESTIONS[id] || []).slice();
+  if (currentCat.infinite) {
+    while (pool.length < currentCat.count) pool.push(genMathQuestion());
+  } else {
+    while (pool.length < currentCat.count) pool = pool.concat(QUESTIONS[id]);
+  }
+  const seen = JSON.parse(localStorage.getItem("tf_seen_" + id) || "[]");
+  pool.sort((x, y) => (seen.includes(x.q) ? 1 : 0) - (seen.includes(y.q) ? 1 : 0));
+  activeList = shuffle(pool.slice(0, currentCat.count)).map(item => {
+    const mapped = item.o.map((txt, i) => ({ txt, ok: i === item.a }));
+    const sh = shuffle(mapped);
+    return { q: item.q, o: sh.map(x => x.txt), a: sh.findIndex(x => x.ok), e: item.e };
+  });
+
+  idx = 0;
+  score = 0;
+  document.getElementById("catGrid").style.display = "none";
+  document.getElementById("quizBox").style.display = "block";
+  document.getElementById("qStage").style.display = "block";
+  document.getElementById("resStage").style.display = "none";
+  document.getElementById("qCatTitle").textContent = currentCat.ico + " " + currentCat.name;
+
+  clearInterval(timerInt);
+  const tBadge = document.getElementById("timerBadge");
+  if (currentCat.timed) {
+    timeLeft = 1800;
+    tBadge.style.display = "inline-block";
+    tBadge.classList.remove("warn");
+    updateTimerText();
+    timerInt = setInterval(() => {
+      timeLeft--;
+      updateTimerText();
+      if (timeLeft <= 0) { clearInterval(timerInt); finishQuiz(); }
+    }, 1000);
+  } else {
+    tBadge.style.display = "none";
+  }
+  showQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateTimerText() {
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const s = String(timeLeft % 60).padStart(2, "0");
+  const el = document.getElementById("timerBadge");
+  el.textContent = `⏱️ ${m}:${s}`;
+  if (timeLeft < 300) el.classList.add("warn");
+}
+
+function showQuestion() {
+  const item = activeList[idx];
+  document.getElementById("qCounter").textContent = `${idx + 1} / ${activeList.length}`;
+  document.getElementById("progFill").style.width = `${((idx) / activeList.length) * 100}%`;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("expBox").style.display = "none";
+  document.getElementById("nextBtn").style.display = "none";
+  const box = document.getElementById("optsBox");
+  box.innerHTML = item.o.map((txt, i) => `<button class="opt" onclick="pickOpt(${i})">${txt}</button>`).join("");
+}
+
+function pickOpt(chosen) {
+  const item = activeList[idx];
+  const btns = document.querySelectorAll(".opt");
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.a) b.classList.add("correct");
+    else if (i === chosen) b.classList.add("wrong");
+  });
+  if (chosen === item.a) score++;
+  const seen = JSON.parse(localStorage.getItem("tf_seen_" + currentCat.id) || "[]");
+  if (!seen.includes(item.q)) {
+    seen.push(item.q);
+    localStorage.setItem("tf_seen_" + currentCat.id, JSON.stringify(seen.slice(-120)));
+  }
+  const exp = document.getElementById("expBox");
+  exp.textContent = (chosen === item.a ? "✅ Corect! " : "❌ Greșit. ") + item.e;
+  exp.style.display = "block";
+  const nb = document.getElementById("nextBtn");
+  nb.textContent = idx + 1 < activeList.length ? "Următoarea întrebare →" : "Vezi rezultatul 🏆";
+  nb.style.display = "inline-block";
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < activeList.length) showQuestion();
+  else finishQuiz();
+}
+
+function finishQuiz() {
+  clearInterval(timerInt);
+  document.getElementById("progFill").style.width = "100%";
+  document.getElementById("qStage").style.display = "none";
+  document.getElementById("resStage").style.display = "block";
+
+  const records = JSON.parse(localStorage.getItem("tf_records") || "{}");
+  if (records[currentCat.id] === undefined || score > records[currentCat.id]) {
+    records[currentCat.id] = score;
+    localStorage.setItem("tf_records", JSON.stringify(records));
+  }
+
+  let title = "Bună încercare!";
+  let msg = "Mai exersează puțin și vei ajunge în top!";
+  if (currentCat.id === "rutier") {
+    if (score >= 22) { title = "🎉 ADMIS la examenul auto!"; msg = "Felicitări! Ai trecut pragul oficial de 22 de răspunsuri corecte."; }
+    else { title = "⚠️ RESPINS (sub 22 puncte)"; msg = "Ai nevoie de minim 22 de răspunsuri corecte din 26 pentru a lua sala."; }
+  } else {
+    const pct = score / activeList.length;
+    if (pct >= 0.9) { title = "🏆 Maestru Absolut!"; msg = "Scor de invidiat! Provoacă-ți prietenii să vadă dacă te pot egala."; }
+    else if (pct >= 0.7) { title = "👏 Foarte Bine!"; msg = "Ai cunoștințe solide în această categorie!"; }
+  }
+
+  document.getElementById("resTitle").textContent = title;
+  document.getElementById("resScore").textContent = `Scor: ${score} din ${activeList.length}`;
+  document.getElementById("resMsg").textContent = msg;
+
+  const shareText = `Am obținut ${score}/${activeList.length} la «${currentCat.name}» pe Teste Fulger! Tu cât scoți? 👉 ${window.location.href}`;
+  document.getElementById("waResultBtn").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText);
+  window._lastShare = shareText;
+  renderGrid();
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(window._lastShare || window.location.href);
+  alert("Rezultatul tău a fost copiat! Îl poți lipi direct pe Facebook.");
+}
+
+function restartCat() { startCat(currentCat.id); }
+
+function closeQuiz() {
+  clearInterval(timerInt);
+  document.getElementById("quizBox").style.display = "none";
+  document.getElementById("catGrid").style.display = "grid";
+}
+</script>
+</body>
+</html>
