@@ -312,13 +312,19 @@
   <div class="grid" id="catGrid"></div>
 
   <!-- Sustinere PayPal -->
-  <div class="support-box">
-    <h3 style="margin:0 0 8px;font-size:18px;">Îți plac testele și simulările noastre?</h3>
-    <p style="margin:0 0 16px;font-size:14px;color:var(--muted);">Toate quiz-urile sunt gratuite, fără cont și fără reclame agresive. Dacă vrei să ne susții munca, ne poți trimite o cafea prin PayPal.</p>
-    <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=Danielnicuujica@gmail.com&item_name=Sustinere+Teste+Fulger&amount=3.00&currency_code=EUR" target="_blank" rel="noopener" class="btn-primary">☕ Susține Teste Fulger cu 3 EUR (PayPal)</a>
-  </div>
+    <div id="vipBox" style="background: linear-gradient(135deg, #1e3a8a, #312e81); color: #fff; border-radius: 20px; padding: 24px; margin: 24px 0; text-align: center; box-shadow: 0 14px 30px -15px rgba(30, 58, 138, 0.6);">
+      <h2 style="margin: 0 0 8px; font-size: 1.35rem;">🔓 Deblochează Toate Cele 12 Categorii (+8 Categorii Extra & Logică Infinită)</h2>
+      <p style="margin: 0 0 16px; opacity: 0.92; font-size: 0.95rem; max-width: 620px; margin-inline: auto;">Primele 4 categorii (inclusiv Codul Rutier cu 26 întrebări) sunt 100% gratuite. Pentru a debloca instant toate cele 12 categorii, achită 3 EUR prin PayPal — primești deblocarea automată imediat după plată!</p>
+ href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=Danielnicuujica@gmail.com&item_name=Ce+gatim+azi+Colectia+Extinsa&amount=3.00&currency_code=EUR&return=https://ce-gatim-azi.vercel.app/?cod=FULGER80X" target="_blank" rel="noopener">
 
-  <details>
+     ⚡ Deblochează toate cele 12 categorii — 3 EUR (PayPal)</a>
+      <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+        <input id="vipInput" type="text" placeholder="Introdu codul de acces" style="padding: 9px 14px; border-radius: 10px; border: none; font-size: 0.9rem; width: 200px;">
+        <button type="button" onclick="unlockVipManual()" style="background: #111827; color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;">Activează</button>
+      </div>
+    </div>
+
+    <details>
     <summary>ℹ️ Despre Teste Fulger</summary>
     <p style="margin:8px 0 0;color:var(--muted);">Teste Fulger este o platformă educațională și interactivă în limba română, creată pentru verificare rapidă, antrenament pentru examenul auto (26 întrebări în 30 minute) și cultură generală pe mobil și desktop.</p>
   </details>
@@ -532,6 +538,53 @@ function shuffle(arr) {
   }
   return a;
 }
+const VIP_CODE = "FULGER79X";
+let isVip = localStorage.getItem("tf_vip") === "1";
+(function checkVipUrl() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get("vip") === VIP_CODE) {
+    isVip = true;
+    localStorage.setItem("tf_vip", "1");
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+})();
+function unlockVipManual() {
+  const val = (document.getElementById("vipInput").value || "").trim().toUpperCase();
+  if (val === VIP_CODE) {
+    isVip = true;
+    localStorage.setItem("tf_vip", "1");
+    document.getElementById("vipBox").style.display = "none";
+    renderGrid();
+    alert("Felicitări! Toate cele 12 categorii au fost deblocate!");
+  } else {
+    alert("Cod incorect. Verifică codul primit după plata prin PayPal.");
+  }
+}
+const _origStartCat = startCat;
+startCat = function(id) {
+  const idx = CATEGORIES.findIndex(c => c.id === id);
+  if (idx >= 4 && !isVip) {
+    const box = document.getElementById("vipBox");
+    if (box) box.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  _origStartCat(id);
+};
+setTimeout(() => {
+  if (isVip) {
+    const box = document.getElementById("vipBox");
+    if (box) box.style.display = "none";
+    return;
+  }
+  const cards = document.querySelectorAll("#catGrid > *");
+  cards.forEach((card, i) => {
+    if (i >= 4) {
+      card.style.opacity = "0.82";
+      const btn = card.querySelector("button, a") || card;
+      if (btn && btn !== card) btn.innerHTML = "🔒 Deblochează (3 EUR)";
+    }
+  });
+}, 80);
 
 function startCat(id) {
   currentCat = CATEGORIES.find(c => c.id === id);
