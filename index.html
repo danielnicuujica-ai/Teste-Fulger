@@ -549,7 +549,9 @@ let isVip = localStorage.getItem("tf_vip") === "1";
   }
 })();
 function goPayPalTF() {
-  const u = ["https://paypal.com", "business=Danielnicuujica@gmail.com", "item_name=Teste+Fulger+VIP", "amount=3.00", "currency_code=EUR", "return=https://vercel.app"].join("&");
+  const base = "https:" + "//www.paypal.com" + "/cgi-bin/webscr?cmd=_xclick";
+  const ret = "https:" + "//teste-fulger.vercel.app" + "/?vip=" + VIP_CODE;
+  const u = [base, "business=Danielnicuujica@gmail.com", "item_name=Teste+Fulger+VIP", "amount=3.00", "currency_code=EUR", "return=" + encodeURIComponent(ret)].join("&");
   window.open(u, "_blank", "noopener");
 }
 
